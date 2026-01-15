@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUBG Tournament</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/bot.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 60px;
+            padding-bottom: 80px;
+        }
+
+        /* Updated topbar to display all items inline (user left, nav center, wallet right) */
+        .top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1a1a1a;
+            padding: 12px 16px;
+            border-bottom: 2px solid #ff9800;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            gap: 12px;
+            flex-wrap: nowrap;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            color: #ff9800;
+            font-weight: bold;
+            gap: 8px;
+            font-size: 14px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .user-info a {
+            color: #ff9800;
+            text-decoration: none;
+        }
+
+        /* Removed absolute positioning, now inline flexbox */
+        .top-nav {
+            display: flex;
+            gap: 1px;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .top-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #ff9800;
+            text-decoration: none;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .top-nav-item:hover {
+            background: rgba(255, 152, 0, 0.2);
+        }
+
+        .top-nav-item i {
+            font-size: 14px;
+        }
+
+        .wallet-header-item {
+            background: #ff9800;
+            color: #0f0f0f;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .wallet {
+            background: #ff9800;
+            color: #0f0f0f;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+        }
+
+        .wallet svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        h2 {
+            color: #ff9800;
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+
+        .loader {
+            border: 4px solid #333;
+            border-top: 4px solid #ff9800;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+            /* margin: 20px auto; */
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #battleList {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 0 12px;
+        }
+
+        .tournament-item {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tournament-item h1 {
+            color: #ff9800;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .tournament-item p {
+            margin: 4px 0;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .tournament-item strong {
+            color: #ff9800;
+        }
+
+        .tournament-image {
+            width: 80px;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #4caf50 0%, #ff9800 100%);
+            accent-color: #ff9800;
+        }
+
+        button {
+            padding: 12px 16px;
+            background: linear-gradient(to right, #ff9800, #ff6600);
+            color: #0f0f0f;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: linear-gradient(to right, #ff6600, #ff9800);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #444 !important;
+            color: #999 !important;
+            cursor: not-allowed;
+        }
+
+        /* Added bottom navigation bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background: #1a1a1a;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 2px solid #ff9800;
+            z-index: 1000;
+            padding: 0;
+        }
+
+       .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            line-height: 1;
+        }
+
+         .nav-item.active {
+            color: #ff9800;
+            background: rgba(255, 152, 0, 0.15);
+        }
+
+        /* .nav-item.active i {
+            color: #ff9800;
+            text-shadow: 0 0 8px rgba(255,152,0,0.8);
+        } */
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .popup-container {
+            background: #1a1a1a;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #ff9800;
+            box-shadow: 0 4px 20px rgba(255, 152, 0, 0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 380px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .popup-container h2 {
+            color: #ff9800;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .wallet-link {
+            color: #ff9800;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .popup-info {
+            background: #252525;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            text-align: left;
+            color: #ccc;
+        }
+
+        .popup-info p {
+            font-size: 14px;
+            margin: 6px 0;
+        }
+
+        .popup-container button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+            }
+
+            .top-bar {
+                gap: 8px;
+            }
+
+            .top-nav {
+                gap: 4px;
+            }
+
+            .top-nav-item {
+                font-size: 10px;
+                padding: 3px 6px;
+            }
+
+            h2 {
+                font-size: 18px;
+            }
+
+            #battleList {
+                padding: 0 8px;
+            }
+
+            .tournament-item {
+                padding: 12px;
+            }
+
+            button {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .wallet-header-item {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: 60px;
+                padding-bottom: 70px;
+            }
+
+            .top-bar {
+                padding: 8px;
+                gap: 4px;
+            }
+
+            .user-info {
+                font-size: 12px;
+                gap: 4px;
+            }
+
+            .top-nav {
+                gap: 2px;
+            }
+
+            .top-nav-item {
+                font-size: 9px;
+                padding: 2px 4px;
+            }
+
+            h2 {
+                font-size: 16px;
+            }
+
+            .tournament-item {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .tournament-item h1 {
+                font-size: 16px;
+            }
+
+            .tournament-item p {
+                font-size: 12px;
+            }
+
+            .bottom-nav {
+                height: 60px;
+            }
+
+            .nav-item {
+                font-size: 10px;
+            }
+
+            .nav-item i {
+                font-size: 18px;
+            }
+
+            button {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .popup-container {
+                width: 85%;
+            }
+
+            .wallet-header-item {
+                font-size: 11px;
+                padding: 4px 6px;
+            }
+        }
+
+         /* Updated header background to dark */
+        .top-bar {
+            height: 80px;
+            background: #1a1a1a;
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            border-bottom: 2px solid #ff9800;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ff9800;
+            font-weight: 600;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ff9800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #0f0f0f;
+        }
+
+        /* Updated wallet header item colors for dark mode */
+        .wallet-header-item {
+            background: rgba(255, 152, 0, 0.15);
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-left: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(10px);
+            border: 1px solid #ff9800;
+            font-size: 14px;
+        }
+
+
+
+
+
+
+       .modal-overlay {
+    position: fixed;
+    inset: 0;                 /* top:0 left:0 right:0 bottom:0 */
+    background: rgba(0,0,0,0.7);
+
+    /* 🔑 CENTER MAGIC */
+    display: none;
+   
+    align-items: center;
+    justify-content: center;
+
+    z-index: 9999;
+    backdrop-filter: blur(5px);
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.success-modal {
+    background: rgba(15, 15, 30, 0.95);
+    border: 2px solid #00ff88;
+    border-radius: 20px;
+    padding: 40px 30px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(0,255,136,0.3);
+}
+
+ @media (max-width: 480px) {
+          
+
+            .success-modal {
+                margin: 20px;
+            }
+
+            .success-icon {
+                font-size: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+        <!-- Header -->
+        <div class="top-bar">
+            <div class="user-info">
+                <div class="avatar">
+                    <i class="fas fa-user-circle" id="profilepic"></i>
+                </div>
+                <div>
+                    <div><span id="userId">Loading...</span></div>
+                    <span id="bgmiid" hidden></span>
+                    <span id="freefireid" hidden></span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="wallet.html" style="text-decoration: none;">
+                    <span class="wallet-header-item">
+                        <i class="fas fa-coins" style="color: #FFD700;"></i>
+                        ₹<span id="addedWallet2">
+                            <div class="loader"  id="loaderb1" style="display: none;"></div>
+                        </span>
+                    </span>
+                </a>
+                <a href="wallet.html" style="text-decoration: none;">
+                    <span class="wallet-header-item">
+                        <i class="fas fa-trophy" style="color: #4CAF50;"></i>
+                        ₹<span id="winWallet">
+                            <div class="loader" id="loaderb2" style="display: none;"></div>
+                        </span>
+                    </span>
+                </a>
+            </div>
+        </div>
+
+
+
+
+
+
+    <h2>🔹 Available Battles</h2>
+
+    <div id="loader" class="loader"></div>
+    <div id="battleList"></div>
+
+    <!-- Bottom navigation bar -->
+    <nav class="bottom-nav">
+        <a href="/toornament.html" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="mybttles.html" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Portfolio</span>
+        </a>
+        <a href="/wallet.html" class="nav-item ">
+            <i class="fas fa-wallet"></i>
+            <span>Wallet</span>
+        </a>
+        <a href="support.html" class="nav-item">
+            <i class="fas fa-headset"></i>
+            <span>Support</span>
+        </a>
+    </nav>
+
+    <div id="joinPop" class="popup">
+        <div class="popup-container">
+            <h2>Join Tournament</h2>
+            <a href="#" class="wallet-link">
+                <span class="wallet">
+                    <svg fill="#0f0f0f" height="20px" width="20px" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" xml:space="preserve" stroke="#0f0f0f">
+                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                        <g id="SVGRepo_iconCarrier"> <g> <path d="M62.772,95.042C90.904,54.899,137.496,30,187.343,30c83.743,0,151.874,68.13,151.874,151.874h30 C369.217,81.588,287.629,0,187.343,0c-35.038,0-69.061,9.989-98.391,28.888C70.368,40.862,54.245,56.032,41.221,73.593 L2.081,34.641v113.365h113.91L62.772,95.042z"></path> <path d="M381.667,235.742h-113.91l53.219,52.965c-28.132,40.142-74.724,65.042-124.571,65.042 c-83.744,0-151.874-68.13-151.874-151.874h-30c0,100.286,81.588,181.874,181.874,181.874c35.038,0,69.062-9.989,98.391-28.888 c18.584-11.975,34.707-27.145,47.731-44.706l39.139,38.952V235.742z"></path> </g> </g></svg>
+                    <span class="wallet">₹<span id="addedWallet">00</span></span>
+                </a>
+            <div class="popup-info">
+               <p><strong></strong> <span id="payfee"></span></p>
+                <div id="perkill"></div>
+                <div id="pay"></div>
+                
+   
+    
+                
+            </div>
+            <button onclick="closePopup()" style="cursor: pointer;background: #555;">Cancel</button>
+        </div>
+    </div>
+
+    <div id="winPopup" class="popup">
+        <div class="popup-container">
+            <h2 style="color: #4CAF50;">🎉 Congratulations!</h2>
+            <p id="winMessage" style="color: #ccc;margin: 12px 0;"></p>
+            <button onclick="closeWinPopup()" style="cursor: pointer;">Claim Prize</button>
+        </div>
+    </div>
+
+
+<div class="modal-overlay" id="success-modal">
+        <div class="success-modal">
+            <!-- <div class="success-icon">🎉</div> -->
+            <div id="title">Loading..</div>
+            <br>
+            <button class="btn-continue" onclick="closepop()">Close</button>
+        </div>
+    </div>
+<script>
+    function closepop(){
+const modal = document.getElementById('success-modal');
+modal.style.display = "none";
+
+    }
+</script>
+
+    <script>
+        // Open & Close Popups
+        function JoinPopup(battleid, fee) {
+              
+            let payfee = document.getElementById('payfee');
+            let perkill = document.getElementById('perkill');
+            let pay = document.getElementById('pay');
+            payfee.innerHTML = ''; // Clear previous content
+            perkill.innerHTML = '';
+            pay.innerHTML = ''; // Clear previous content
+
+            // Create the button element
+            let button = document.createElement('button');
+            let p = document.createElement('p');
+           
+            let p2 = document.createElement('p');
+          
+            button.textContent = 'Confirm & Join';
+            p.textContent = `Entry Fee: ₹${fee}`;
+            p2.textContent = `Per Kill: ₹${fee/2}`;
+            let bgmiid= document.getElementById('bgmiid').innerHTML;
+            let freefireid=  document.getElementById('freefireid').innerHTML;
+            // Set up the onclick event for the button
+            button.onclick = function () {
+                
+                joinBattle(bgmiid,freefireid,battleid, fee);
+
+            };
+
+            // Append the button to the 'pay' element
+            pay.appendChild(button);
+            payfee.appendChild(p);
+            perkill.appendChild(p2);
+
+            // Show the popup by adding an 'active' class
+            document.getElementById("joinPop").style.display='flex';
+        }
+
+        function closePopup() {
+            document.getElementById("joinPop").classList.remove("active");
+            document.getElementById("joinPop").style.display='none';
+
+        }
+
+     
+            const loader = document.getElementById("loader");
+            const loaderb2 = document.getElementById("loaderb2");
+            const loaderb1 = document.getElementById("loaderb1");
+            const winWallet3 = document.getElementById("winWallet3");
+            const battleList = document.getElementById("battleList");
+
+
+
+            // Fetch Wallet Data
+            async function fetchWalletData() {
+                let addedWallet = document.getElementById('addedWallet');
+                let addedWallet2 = document.getElementById('addedWallet2');
+                let winWallet = document.getElementById('winWallet');
+                let winWallet3 = document.getElementById('winWallet3');
+                let userId = document.getElementById('userId');
+                let bgmiid = document.getElementById('bgmiid');
+                let freefireid = document.getElementById('freefireid');
+                // let upiDisplay = document.getElementById('upiDisplay');
+                // let bgmiDisplay = document.getElementById('bgmiDisplay');
+
+                try {
+                    const response = await fetch('/auth/userwallet', { method: 'GET', credentials: 'include' });
+                    const data = await response.json();
+                    addedWallet.innerHTML = data.wallet.addamount;
+                    addedWallet2.innerHTML = data.wallet.addamount;
+                    winWallet.innerHTML = data.wallet.winamount;
+                    // winWallet3.innerHTML = data.wallet.winamount;
+                    userId.innerHTML = data.wallet.email;
+                    bgmiid.innerHTML = data.wallet.bgmi_id;
+                    freefireid.innerHTML = data.wallet.freefir_id;
+                    // upiDisplay.innerHTML = data.wallet.upiid;
+                    // bgmiDisplay.innerHTML = data.wallet.bgmi_id;
+
+
+                } catch (error) {
+                    console.error("Error:", error);
+                }
+            }
+            fetchWalletData();
+
+
+
+// Fetch all battles
+async function fetchBattles() {
+    try {
+        loader.style.display = "block";
+        loaderb2.style.display = "block";
+        loaderb1.style.display = "block";
+        battleList.innerHTML = "";
+
+        const response = await fetch("/auth/tournaments");
+        const data = await response.json(); // Expecting { battles }
+
+        loader.style.display = "none";
+        loaderb2.style.display = "none";
+        loaderb1.style.display = "none";
+
+        displayBattles(data); // Pass battles array
+
+    } catch (error) {
+        console.error("Error fetching battles:", error);
+        loader.style.display = "none";
+        loaderb2.style.display = "none";
+        loaderb1.style.display = "none";
+        battleList.innerHTML = "<p style='text-align:center; color: red;'>❌ Failed to load battles.</p>";
+    }
+}
+
+function reload(){
+    fetchBattles();
+}
+
+// Display battles dynamically
+async function displayBattles(battles) {
+    battleList.innerHTML = "";
+
+    if (battles.length === 0) {
+        battleList.innerHTML = "<p style='text-align:center; color: #ccc; padding: 20px;'>No battles available.</p>";
+        return;
+    }
+
+    for (const battle of battles) {
+        const battleItem = document.createElement("div");
+        battleItem.classList.add("tournament-item");
+
+        let userJoined = await checkingJoin(battle.battleId);
+        const roomIdDisplay = userJoined && battle.roomid ? battle.roomid : "before 15 min";
+        const passwordDisplay = userJoined && battle.password ? battle.password : "before 15 min";
+        const formattedTime = formatBattleTime(battle.time);
+        const now = new Date().getTime();
+        const battleStartTime = new Date(battle.time).getTime();
+        const timeLeft = battleStartTime - now;
+
+        const isJoinDisabled = timeLeft <= 15 * 60 * 1000;
+        
+        battleItem.innerHTML = `
+            <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                ${battle.battleId.charAt(0).toLowerCase() === 'b' ? 
+                    '<img src="images/game-img-3.png" style="width: 70px; height: 70px; border-radius: 8px; object-fit: cover;" alt="PUBG" class="tournament-image">' :
+                    ''}
+                ${battle.battleId.charAt(0).toLowerCase() === 'f' ? 
+                    '<img src="homeimg/freefire.png" style="width: 70px; height: 70px; border-radius: 8px; object-fit: cover;" alt="Free Fire" class="tournament-image">' :
+                    ''}
+                <div style="flex: 1;">
+                    <h3 style="margin: 0 0 4px 0; color: #ff9800; font-size: 16px;">${battle.heading}</h3>
+                    <p style="margin: 0 0 4px 0; font-size: 12px; color: #aaa;">Battle ID: ${battle.battleId}</p>
+                    <p style="margin: 0; font-size: 12px; color: #999;">⏰ ${formattedTime}</p>
+                </div>
+            </div>
+
+            <div style="background: #252525; padding: 10px; border-radius: 8px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 12px; color: #aaa;">Max Players: <strong style="color: #fff;">${battle.maxParticipants || 100}</strong></span>
+                    <span style="font-size: 12px; color: #aaa;">Current: <strong style="color: #ff9800;">${battle.currentParticipants}</strong></span>
+                </div>
+                <input class="progress-bar" type="range" min="0" max="${battle.maxParticipants}" value="${battle.currentParticipants}" disabled style="width: 100%; height: 6px; border-radius: 3px;">
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                <div style="flex: 1; background: #252525; padding: 10px; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0 0 4px 0; font-size: 12px; color: #aaa;">Entry Fee</p>
+                    <p style="margin: 0; font-size: 16px; font-weight: bold; color: #ff9800;">₹${battle.joinfee}</p>
+                </div>
+                <div style="flex: 1; background: #252525; padding: 10px; border-radius: 8px; text-align: center;">
+                    <p style="margin: 0 0 4px 0; font-size: 12px; color: #aaa;">Per Kill Reward</p>
+                    <p style="margin: 0; font-size: 16px; font-weight: bold; color: #4caf50;">₹${Math.floor(battle.joinfee / 2)}</p>
+                </div>
+            </div>
+
+            ${userJoined ? `
+                <div class="running-border" style="margin-bottom: 12px;">
+                    <p style="margin: 4px 0; font-size: 13px;">🔑 Room ID: <strong>${roomIdDisplay}</strong></p>
+                    <p style="margin: 4px 0; font-size: 13px;">🔐 Password: <strong>${passwordDisplay}</strong></p>
+                </div>
+            ` : ''}
+
+            <p id="countdown-${battle.battleId}" style="color: #ff6b6b; font-weight: bold; text-align: center; margin: 8px 0; font-size: 13px;"></p>
+
+            <div style="display: flex; gap: 8px;">
+                ${battle.currentParticipants >= (battle.maxParticipants || 100) 
+                    ? `<button disabled style="flex: 1; background: #d32f2f !important; color: #fff !important;">Battle Full</button>` 
+                    : userJoined 
+                        ? `<button disabled style="flex: 1; background: #555 !important; color: #aaa !important;">✓ Joined</button>` 
+                        : isJoinDisabled
+                            ? `<button disabled style="flex: 1; background: #ff6b00 !important; color: #fff !important;">Joining Closed</button>`
+                            : `<button onclick="JoinPopup('${battle.battleId}', '${battle.joinfee}')" style="flex: 1;">Join Now</button>`}
+                <button onclick="openBattleChart('${battle.battleId}')" style="flex: 1;">Opponent
+</button>
+            </div>
+        `;
+
+        battleList.appendChild(battleItem);
+        startCountdown(battle.time, battle.battleId);
+    }
+}
+// Format the battle time into a readable format
+function formatBattleTime(time) {
+    const date = new Date(time);
+    return date.toLocaleString('en-IN', { 
+        timeZone: 'Asia/Kolkata', 
+        hour12: true, 
+        weekday: 'short', 
+        day: 'numeric', 
+        month: 'short', 
+        year: 'numeric', 
+        hour: '2-digit', 
+        minute: '2-digit' 
+    });
+}
+// Start countdown timer if battle starts in 15 minutes
+function startCountdown(battleTime, battleId) {
+    const battleStartTime = new Date(battleTime).getTime();
+    const countdownElement = document.getElementById(`countdown-${battleId}`);
+
+    if (!countdownElement) return; // Exit if element is not found
+
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const timeLeft = battleStartTime - now;
+        const minutesLeft = Math.floor(timeLeft / (1000 * 60));
+        const secondsLeft = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+        if (timeLeft > 15 * 60 * 1000) {
+            countdownElement.innerHTML = "Battle starts in more than 15 minutes";
+        } else if (timeLeft > 0) {
+            countdownElement.innerHTML = `Battle starts in ${minutesLeft}m ${secondsLeft}s`;
+        } else {
+            countdownElement.innerHTML = "<span style='color: green;'>Battle Started!</span>";
+            clearInterval(interval);
+        }
+    }
+
+    // Declare interval properly to avoid reference errors
+    let interval = setInterval(updateCountdown, 1000);
+    updateCountdown(); // Run immediately to prevent delay
+}
+
+
+
+
+// Check if the user has already joined a battle
+async function checkingJoin(battleId) {
+    try {
+        const response = await fetch('/auth/checkingJoin', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ battleId }),
+        });
+
+        if (!response.ok) {
+            return false; // User has NOT joined
+        } else {
+            const result = await response.json();
+            return result.success === false ? true : false; // If success=false, user has joined
+        }
+    } catch (error) {
+        console.error('Error verifying session:', error);
+        //window.location.href = '/login.html';
+        return false;
+    }
+}
+
+// Call fetchBattles on page load
+fetchBattles();
+
+
+
+
+       
+
+        // Move these functions outside the event listener so they are globally accessible
+        function openBattleChart(battleId) {
+            window.location.href = `battalcart.html?battleId=${battleId}`;
+        }
+
+
+        async function joinBattle(bgmiid,freefireid,battleId, fee) {
+            let loader = document.getElementById('loader');
+loader.style.display = 'block';
+loader.style.position = 'fixed';
+loader.style.left = '50%';
+loader.style.top = '40%';
+loader.style.transform = 'translate(-50%, -50%)';
+loader.style.zIndex = '9999'; // Optional, to make sure it appears on top of other elements
+
+             
+            try {
+                const response = await fetch("/auth/joinenow", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({bgmiid,freefireid, battleId: battleId, fee: fee }),
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert("Successfully joined the battle!");
+                    
+
+                    closePopup();
+                    fetchWalletData();
+                    fetchBattles();
+                    document.getElementById('loader').style.display='none';
+                   
+                } else {
+                    // alert(result.message); // Show error message if already joined
+                    document.getElementById('success-modal').style.display='flex';
+                    document.getElementById('title').innerHTML=result.message;
+                    closePopup();
+                    document.getElementById('loader').style.display='none';
+                }
+            } catch (error) {
+                console.error("Error joining battle:", error);
+                alert("Failed to join battle. Try again.");
+            }
+        }
+
+
+
+
+           // Existing JavaScript code
+                async function verifySession() {
+            try {
+                const response = await fetch('/session', {
+                    method: 'GET',
+                });
+
+                if (!response.ok) {
+                    window.location.href = '/login.html';
+                } else {
+                    const result = await response.json();
+                   // document.getElementById('userInfo').textContent = `Welcome ${result.user.name}`;
+                    //document.getElementById('picture').src = result.user.picture;
+                  // console.log(result)
+                }
+            } catch (error) {
+                console.error('Error verifying session:', error);
+               return;
+                window.location.href = '/login.html';
+            }
+        }
+
+        verifySession();
+
+
+    </script>
+</body>
+
+</html>
